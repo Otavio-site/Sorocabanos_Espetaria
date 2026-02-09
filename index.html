@@ -258,21 +258,23 @@ async function processOrder() {
     btn.disabled = true;
 
     // 2. Preparação dos dados (Resumo e Itens)
-    const resumo = Object.keys(cart).map(itemName => 
-        `${cart[itemName].quantity}x ${itemName}`
-    ).join(', ');
+    const resumo = Object.keys(cart).map(itemName => `${cart[itemName].qtd}x ${itemName}`).join(', ');
 
-    const orderData = {
-        cliente: name,
-        data: new Date().toISOString(),
-        total: cartTotal, // Assume que cartTotal é uma variável global do seu script
-        resumo: resumo,
-        itens_detalhados: Object.keys(cart).map(itemName => ({
-            produto: itemName,
-            qtd: cart[itemName].quantity,
-            preco: cart[itemName].price
-        }))
-    };
+// Calcula o total na hora
+let totalCalculado = 0;
+for (let i in cart) { totalCalculado += cart[i].preco * cart[i].qtd; }
+
+const orderData = {
+    cliente: name,
+    data: new Date().toISOString(),
+    total: totalCalculado,
+    resumo: resumo,
+    itens_detalhados: Object.keys(cart).map(itemName => ({
+        produto: itemName,
+        qtd: cart[itemName].qtd,
+        preco: cart[itemName].preco
+    }))
+};
 
     try {
         // 3. Envio para o n8n
